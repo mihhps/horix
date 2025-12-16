@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Meu Horário Escolar</title>
+    <title>Horix - Meu Horário Escolar</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div class="container">
-      <h1>📅 Horário Escolar</h1>
+      <h1>📅 Horix</h1>
 
-      <div class="form-grupo">
+      <div class="form-container">
         <select id="diaSemana">
           <option value="segunda">Segunda</option>
           <option value="terca">Terça</option>
@@ -18,18 +18,32 @@
           <option value="quinta">Quinta</option>
           <option value="sexta">Sexta</option>
         </select>
-        <input type="text" id="materia" placeholder="Nome da matéria" />
-        <button onclick="salvarHorario()">Adicionar</button>
+
+        <select id="aulaNumero">
+          <option value="1">1ª Aula</option>
+          <option value="2">2ª Aula</option>
+          <option value="3">3ª Aula</option>
+          <option value="4">4ª Aula</option>
+          <option value="5">5ª Aula</option>
+        </select>
+
+        <input
+          type="text"
+          id="materiaInput"
+          placeholder="Matéria (ex: Português)"
+        />
+        <button id="btnSalvar">Salvar</button>
       </div>
 
-      <table id="tabelaHorario">
+      <table>
         <thead>
           <tr>
-            <th>Segunda</th>
-            <th>Terça</th>
-            <th>Quarta</th>
-            <th>Quinta</th>
-            <th>Sexta</th>
+            <th>Horário</th>
+            <th>Seg</th>
+            <th>Ter</th>
+            <th>Qua</th>
+            <th>Qui</th>
+            <th>Sex</th>
           </tr>
         </thead>
         <tbody id="corpoTabela"></tbody>

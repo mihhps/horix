@@ -1,4 +1,3 @@
-// 1. Importações usando CDN (mais fácil para JS puro sem instaladores)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
 import {
   getFirestore,
@@ -9,7 +8,7 @@ import {
   orderBy,
 } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
-// 2. Sua configuração (que você acabou de pegar)
+// Configuração do seu Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyA9VXuBsy8KsZVEsx0ezC_Ls12993uZ0nY",
   authDomain: "emebolf-61b58.firebaseapp.com",
@@ -17,71 +16,78 @@ const firebaseConfig = {
   storageBucket: "emebolf-61b58.firebasestorage.app",
   messagingSenderId: "560433390715",
   appId: "1:560433390715:web:bf37263748b71a0995aede",
-  measurementId: "G-DRHYXBQQTZ",
 };
 
-// 3. Inicializando o Firebase e o Banco de Dados
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// --- Lógica do Aplicativo ---
+const btnSalvar = document.getElementById("btnSalvar");
 
-// Função para salvar no Firebase
-window.salvarHorario = async function () {
+// --- FUNÇÃO PARA SALVAR ---
+btnSalvar.onclick = async () => {
   const dia = document.getElementById("diaSemana").value;
-  const materia = document.getElementById("materia").value;
+  const aula = document.getElementById("aulaNumero").value;
+  const materia = document.getElementById("materiaInput").value;
 
-  if (!materia) {
-    alert("Por favor, digite o nome da matéria!");
-    return;
-  }
+  if (!materia) return alert("Digite a matéria!");
 
   try {
-    // "horarios" é o nome da pasta (coleção) que será criada no banco
     await addDoc(collection(db, "horarios"), {
       dia: dia,
+      aula: aula,
       materia: materia,
-      criadoEm: new Date(),
+      timestamp: new Date(),
     });
-
-    document.getElementById("materia").value = ""; // Limpa o campo
-    alert("Matéria salva!");
+    document.getElementById("materiaInput").value = "";
     renderizarTabela();
-  } catch (error) {
-    console.error("Erro ao salvar:", error);
-    alert("Erro ao salvar. Verifique se o Firestore está em 'Modo de Teste'.");
+  } catch (e) {
+    console.error("Erro ao salvar: ", e);
   }
 };
 
-// Função para ler os dados e mostrar na tabela
+// --- FUNÇÃO PARA RENDERIZAR A TABELA ---
 async function renderizarTabela() {
-  const corpoTabela = document.getElementById("corpoTabela");
-  corpoTabela.innerHTML = "<tr><td colspan='5'>Carregando...</td></tr>";
+  const corpo = document.getElementById("corpoTabela");
+  corpo.innerHTML = "Carregando...";
+
+  const dias = ["segunda", "terca", "quarta", "quinta", "sexta"];
+  const aulas = ["1", "2", "3", "4", "5"];
 
   try {
-    const q = query(collection(db, "horarios"), orderBy("criadoEm", "asc"));
-    const querySnapshot = await getDocs(q);
+    const q = query(collection(db, "horarios"), orderBy("timestamp", "desc"));
+    const snapshot = await getDocs(q);
+    const dados = [];
+    snapshot.forEach((doc) => dados.push(doc.data()));
 
-    corpoTabela.innerHTML = ""; // Limpa o carregando
+    corpo.innerHTML = "";
 
-    querySnapshot.forEach((doc) => {
-      const dado = doc.data();
-      const linha = document.createElement("tr");
+    // Para cada horário (linha), criamos uma TR
+    aulas.forEach((numAula) => {
+      const tr = document.createElement("tr");
 
-      // Criando as colunas (Segunda a Sexta)
-      const dias = ["segunda", "terca", "quarta", "quinta", "sexta"];
-      dias.forEach((diaDaSemana) => {
+      // Primeira coluna: Indica qual é a aula
+      const tdLabel = document.createElement("td");
+      tdLabel.className = "aula-label";
+      tdLabel.innerText = `${numAula}ª Aula`;
+      tr.appendChild(tdLabel);
+
+      // Para cada dia (coluna), procuramos a matéria correspondente
+      dias.forEach((diaNome) => {
         const td = document.createElement("td");
-        td.innerText = dado.dia === diaDaSemana ? dado.materia : "-";
-        linha.appendChild(td);
+        // Busca no array de dados se existe algo para este dia e esta aula
+        const encontrado = dados.find(
+          (d) => d.dia === diaNome && d.aula === numAula
+        );
+        td.innerText = encontrado ? encontrado.materia : "-";
+        tr.appendChild(td);
       });
 
-      corpoTabela.appendChild(linha);
+      corpo.appendChild(tr);
     });
-  } catch (error) {
-    console.error("Erro ao ler dados:", error);
+  } catch (e) {
+    console.error("Erro ao ler:", e);
   }
 }
 
-// Rodar ao abrir a página
+// Inicia a tabela ao carregar
 renderizarTabela();
